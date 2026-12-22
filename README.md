@@ -101,9 +101,10 @@ eligibility for a specific analysis.
 
 ## For AI agents
 
-[`SKILL.md`](SKILL.md) is the whole protocol as an agent reads it, installable
-as a skill: the run contract, every review mode and failure state, what an agent
-may do without the person, and the defect behind each rule. An agent may run
+[`SKILL.md`](SKILL.md) is what an agent reads first, installable as a skill: the
+run contract, every review mode and failure state, and the rules that hold in
+every step. It names the file in `docs/` to read before each step, where the
+defect behind each rule is written down. An agent may run
 commands, propose, and record an independent check that agrees under a standing
 approval; it never fills in a person's review answer, signature, date or
 confirmation.
@@ -113,10 +114,10 @@ confirmation.
     fdt/            the pipeline: every command is `python3 fdt/<script>.py` (--help for options)
     fdt/sheet/      the panel-count contact sheet used during intake
     templates/      every CSV schema, generated from the code's column functions
-    docs/           PROCEDURE.md, REVIEW_RUNBOOK.md and the review guides
+    docs/           PROCEDURE.md, REVIEW_RUNBOOK.md, the protocol and the review guides
     examples/       quickstart: a synthetic figure through compile -> run -> review
     tests/          the suites (standalone scripts) and their synthetic fixtures
-    SKILL.md        the protocol for agents
+    SKILL.md        the run contract for agents
 
 ## Tests
 

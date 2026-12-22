@@ -9,12 +9,12 @@ PDFs to a file of accepted values. Each step names **who** does it:
 - **AI → Person** — the AI proposes, the person confirms or corrects.
   An independent second AI check that agrees with the proposal may be recorded
   without the person, but only as an *approved observation* under a standing
-  approval the person gave (see `SKILL.md`, "What the AI carries on without the
-  person"); disagreements always go to the person.
+  approval the person gave (see [`DECISION_BUNDLES.md`](DECISION_BUNDLES.md),
+  "What the AI carries on without the person"); disagreements always go to the person.
 
 Every command is `python3 fdt/<script>.py`; add `--help` to any of them for the
 full option list. The protocol behind each step — what each check prevents and
-why — is in [`SKILL.md`](../SKILL.md). Try the last two stages on a synthetic
+why — is in the files [`SKILL.md`](../SKILL.md) lists at its end. Try the last two stages on a synthetic
 figure first: [`examples/quickstart`](../examples/quickstart/).
 
 ## 0. Set up

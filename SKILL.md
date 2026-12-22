@@ -657,7 +657,7 @@ proposal is right.
     python3 fdt/axis_series_page.py --run RUN --geometry RUN/seg/geometry600_DATE \
         --identity RUN/seg/identity600_DATE --proposals PROPOSALS.json --out axis_series.html --date DATE
     # 5. the answers: rebuilt and compared, routed; the new proposals appended - on a COPY first
-    node axis_series_recheck.mjs axis_series.html axis_series_answers_DATE.csv
+    node fdt/axis_series_recheck.mjs axis_series.html axis_series_answers_DATE.csv
     python3 fdt/route_axis_series.py route --answers axis_series_answers_DATE.csv --proposals PROPOSALS.json \
         --geometry RUN/seg/geometry600_DATE --identity RUN/seg/identity600_DATE --out ROUTED/ \
         --reviewers reviewers.json [--rename TYPED=REGISTERED]
@@ -746,7 +746,7 @@ The page's answers are a person's claim; before anything is written, check that
 they answer the questions the page asked, under a name the records know, and find
 out what they will change - on a copy.
 
-1. **Rebuild every row.** `node axis_series_recheck.mjs PAGE.html ANSWERS.csv` takes the
+1. **Rebuild every row.** `node fdt/axis_series_recheck.mjs PAGE.html ANSWERS.csv` takes the
    proposals out of the page and rebuilds each "as proposed" gate row with this
    checkout's `verdictOf`; every row must be the same, field for field, and "fix" or
    "hold" rows must carry none. A difference means another page, another proposals
@@ -1686,11 +1686,13 @@ cannot be trusted about which curve it found.
 
 ## Use the accepted file after numerical review
 
-A run writes **`figure_values_accepted.csv`** and **`figure_values_raw.csv`**,
-and deliberately nothing called `figure_values.csv`. The accepted file holds
+A run writes **`figure_values_machine_qc.csv`** and **`figure_values_raw.csv`**,
+and deliberately nothing called `figure_values.csv`. The machine-QC file holds
 only rows whose panel reached `AUTO_PASS` and whose unit drew no gate problem;
-the raw file holds every reading, each row carrying `Value_Status`, `QC_Codes`
-and `Pooling_Eligible`.
+nobody has looked at them yet, so it is never pooled. The raw file holds every
+reading, each row carrying `Value_Status`, `QC_Codes` and `Pooling_Eligible`.
+**`figure_values_accepted.csv`** is not a run's output: only `finalize_batch.py`
+writes it, for the panels a person approved.
 
 These are extraction-level gates. New accepted rows carry
 `Value_Status=HUMAN_APPROVED` and `Pooling_Eligible=FALSE`. Apply clinical,
@@ -1740,7 +1742,8 @@ Reading the manifests first looked harmless and was not: a missing directory or
 a malformed CSV raised before the clearing ever happened, so a run that never
 started left the previous run's accepted file and its `Status=RAN` stamp intact.
 `Status` is one of `RAN` / `MANIFEST_REJECTED` / `INPUT_LOAD_FAILED` /
-`PROMOTE_FAILED`, and only `RAN` may have an accepted file beside it.
+`PROMOTE_FAILED` / `DEMO_OUTPUT_REFUSED` / `GEOMETRY_REVIEW_FAILED` /
+`INTERNAL_ERROR`, and only `RAN` may have an accepted file beside it.
 
 The loader raises a plain `ManifestLoadError`. It used to raise `SystemExit`,
 which derives from `BaseException` — so the obvious `except Exception` around
@@ -1751,10 +1754,11 @@ fails a scenario rather than taking the suite down.
 **Promotion is ordered, because it cannot be atomic.** A directory rename would
 be atomic and is not available: value rows NAME their point files and WPD
 projects, so those must be written at their final paths. What is available is an
-order. `figure_values_accepted.csv` moves last and nothing depends on it, so it
-is a commit marker — die partway and the pooling file is the one thing that is
-not there. Everything that explains a result is promoted before it, the arrival
-of every file is verified afterwards, and a failure withdraws the marker and
+order. In a run `figure_values_machine_qc.csv` moves last and nothing depends on
+it, so it is the commit marker; `finalize_batch.py` promotes the same way with
+`figure_values_accepted.csv` last. Die partway and the marker is the one thing
+that is not there. Everything that explains a result is promoted before it, the arrival
+of every file is verified afterwards, and a failed run withdraws the marker and
 stamps `PROMOTE_FAILED`. A fault-injection test kills the promotion at three
 points and asserts the directory is not poolable after any of them.
 

@@ -6,7 +6,7 @@ before and after.
 
 The census itself (make_plan -> compile_plan -> run_batch over a whole run) needs a corpus this repository does not
 carry, so here it is a stub that reads what the copy holds; the copy, the gates on the copy, the guard on the run and
-the comparison are the real code. The real census was run on run2 (2026-10-16) - see SKILL.md.
+the comparison are the real code. The real census was run on run2 (2026-10-16) - see docs/DECISION_BUNDLES.md.
 """
 import _paths  # noqa: E402,F401  (puts fdt/ on sys.path)
 import csv
